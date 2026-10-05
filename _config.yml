@@ -40,6 +40,7 @@ exclude:
   - namib1.svg
   - blur-bg.sh
   - mklocations.sh
+  - normdates.sh
   - rename.sh
   - resize.sh
 #google_analytics: ""

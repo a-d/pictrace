@@ -30,6 +30,41 @@ esac
 
 mkdir -p _locations _years
 
+# PT33: keys the generator owns and rewrites on every run.
+GENERATED_KEYS="layout title year locdir locname locnum permalink"
+
+# Collect hand-authored front-matter keys from an existing stub before it is
+# overwritten, so a regenerate never destroys data a human typed in.
+#
+# Every key that is NOT in GENERATED_KEYS is carried over verbatim - not just
+# `dates:`. That is the point: the front matter is the owner-maintained
+# metadata record for a trip, and a generator must not be able to drop keys it
+# has never heard of. A missing stub simply yields nothing.
+#
+# Order is preserved, comments and blank lines are dropped (they are noise in a
+# generated file, and preserving them would fight the canonical key order).
+# Usage: preserved_meta <stub-path>; echoes the lines to re-emit, possibly none.
+preserved_meta() {
+  local stub="$1" line key
+  [ -f "$stub" ] || return 0
+  # front matter is the first --- ... --- block only
+  awk 'NR==1 && $0!="---" { exit } NR==1 { next } /^---[[:space:]]*$/ { exit } { print }' "$stub" |
+  while IFS= read -r line; do
+    case "$line" in
+      ''|'#'*) continue ;;
+      [A-Za-z_]*:*|*:*)
+        key=${line%%:*}
+        key=${key// /}
+        in_generated=false
+        for g in $GENERATED_KEYS; do
+          [ "$key" = "$g" ] && { in_generated=true; break; }
+        done
+        $in_generated || printf '%s\n' "$line"
+        ;;
+    esac
+  done
+}
+
 expected=()
 count=0
 years=0
@@ -44,17 +79,19 @@ for year_dir in images/[0-9][0-9][0-9][0-9]; do
     name=${dir#*_}
     expected+=("_locations/${year}-${dir}.html")
     if [ "$MODE" = write ]; then
-      cat > "_locations/${year}-${dir}.html" <<EOF
----
-layout: location
-title: "${name} — ${year}"
-year: "${year}"
-locdir: "${dir}"
-locname: "${name}"
-locnum: "${locnum}"
-permalink: /${year}/${dir}/
----
-EOF
+      preserved=$(preserved_meta "_locations/${year}-${dir}.html")
+      {
+        echo "---"
+        echo "layout: location"
+        echo "title: \"${name} — ${year}\""
+        echo "year: \"${year}\""
+        echo "locdir: \"${dir}\""
+        echo "locname: \"${name}\""
+        echo "locnum: \"${locnum}\""
+        [ -n "$preserved" ] && printf '%s\n' "$preserved"
+        echo "permalink: /${year}/${dir}/"
+        echo "---"
+      } > "_locations/${year}-${dir}.html"
     fi
     count=$((count+1))
     year_count=$((year_count+1))
