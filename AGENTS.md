@@ -31,7 +31,7 @@ Pictrace is a Jekyll photo blog — Alexander Dümont's photography grouped by y
 - **Commits:** Conventional Commits, scope = area — `feat(lightbox): …`, `fix(gallery): …`, `docs: …`. Commit **explicitly named files only** (`git commit --only -- <paths>`); the tree often carries unrelated WIP — never `git add -A`, never a bare `git commit`. End every completed task with a commit and report the message back to the owner.
 - **EXIF is sacred — never ignore it.** The JPGs are the masters: never strip or alter their EXIF — `Orientation` drives display and the lightbox EXIF panel reads them. Every AVIF encode must copy the source metadata (ICC/EXIF/XMP) and must **bake a non-normal `Orientation` into the pixels first** (`magick … -auto-orient`), so derivatives render exactly like the JPG (the copied tag normalises to `Horizontal (normal)` — no viewer can double-rotate). `resize.sh` does both automatically; dropping metadata or skipping the orientation step is a regression. Verify per file: derivative dims == `magick <jpg> -auto-orient` dims, plus a `magick compare -metric SSIM` display check (~0.98+).
 - **Line endings — per file, and binaries are never normalised.** `_config.yml`, templates, CSS and JS are **LF** in git; `KANBAN.md` and `AGENTS.md` are **CRLF**. The drvfs worktree may report either, so commit through a temp index (`GIT_INDEX_FILE=… git read-tree HEAD`, `git hash-object -w`, `git update-index --cacheinfo`) that stores each file with its existing convention — and **never** run LF normalisation over JPEG/AVIF binaries (it corrupts them). Finish with `git reset -q` so the real index is refreshed to the new HEAD.
-- **Board:** `KANBAN.md` is the single source of truth for tasks (IDs `PT…`); move lanes only when actually started/finished; log decisions in its Decisions log.
+- **Board:** `KANBAN.md` is the single source of truth for tasks (IDs `PT…`); move lanes only when actually started/finished; log decisions in its Decisions log (intake — recorded decisions live in projectmem, `.projectmem/`).
 - **Gotcha — `assets/` ignores *new* files** (`.gitignore` line `/assets/`): `main.css` / `main.js` are tracked and editable; a *new* file under `assets/` will be silently ignored — `git add -f` it or fix `.gitignore` (tell the owner first).
 - **Secrets:** none in the repo. The `contact:` endpoint in `_config.yml` is a public Google Apps Script URL by design; no analytics keys configured. Keep it that way.
 
@@ -78,6 +78,7 @@ resize.sh · blur-bg.sh · rename.sh  Image processing / backdrop / renaming hel
 _site/                 Generated output (gitignored)
 .clinerules            Detailed project rulebook — read before editing content/templates
 KANBAN.md              Task board
+.projectmem/           Repo memory (projectmem): distilled summary/map/decisions; raw log gitignored
 ```
 
 ## Pitfalls observed
@@ -100,3 +101,12 @@ KANBAN.md              Task board
 - **Normal-mode `resize.sh` copies only a 9-tag EXIF whitelist and never the `Orientation` tag** (the rotation is baked into the pixels via `-auto-orient` since `ecd2613`). Files processed before that fix — most 2026 locations (added 2026-03-16 … 2026-06-26) — have **no orientation tag at all**, so camera-sourced portraits among them render sideways (the owner's darktable exports, already rotated, stayed correct — hence a "random" mix within a collection). Morocco's 7 affected photos were re-derived 2026-09-20 (`b24d0e4`); the other locations still need their originals — census/suspects/re-derive procedure: `.hermes/plan/PT11-images/jpg-orientation-affected.md`.
 - Lightbox `<img>`s are `loading="lazy"` inside a `display:none` container — they may not start loading until their slide becomes `:target` (relevant to KANBAN PT2).
 - `git status` is noisy whenever WIP is present — read it carefully before staging anything.
+
+## Project memory (projectmem)
+
+This repo carries a projectmem memory layer in `.projectmem/` — typed events (issues, attempts, fixes, decisions) plus `summary.md` / `PROJECT_MAP.md`. Git hooks auto-capture commits and run the pre-commit failure check.
+
+- Start of work: read the memory first — `get_summary` + `get_project_map` via the projectmem MCP tools (named `mcp__projectmem__*`); if MCP is unavailable, read `.projectmem/summary.md` and `.projectmem/PROJECT_MAP.md` before touching source.
+- Before editing a file: `precheck_file` for it; never silently repeat an approach the memory records as failed.
+- Log as you go: `log_issue` (new problem), `record_attempt` (worked/failed) per attempt, `record_fix` on confirmation, `add_decision` for choices. CLI fallback: `pjm show|brief|precheck|log|attempt|fix|decision|note` (use `~/.local/bin/pjm` if `pjm` is not on PATH).
+- Never record secrets, tokens, or personal data — the event log is append-only.
