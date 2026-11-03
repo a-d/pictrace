@@ -1,8 +1,7 @@
 # tools/ — mini-build verification toolbox
 
-Recovered on 2026-10-15 from the sandbox-era work tree (now archived at
-`/workspace/projects/pictrace-legacy-20261015/`, `pictrace-work/`) when the repo
-was re-cloned fresh. The site has no test suite — these scripts are how rendering
+Recovered on 2026-10-15 from the sandbox-era work tree when the repo was
+re-cloned fresh. The site has no test suite — these scripts are how rendering
 changes were verified during the PT16/PT20 loader work and the PT33/PT34 date
 changes, without waiting on full ~1.6 GB builds. All take explicit paths and run
 from anywhere.

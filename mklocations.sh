@@ -15,8 +15,8 @@
 #   ./mklocations.sh              (re)write all stubs; flags stubs not in git HEAD
 #   ./mklocations.sh --check      report missing/stale stubs, exit 1 on drift (no writes)
 #   ./mklocations.sh --expected   print the expected stub paths (for tooling/guards)
-# resize.sh runs this at the end of a run; mkcommit.sh auto-includes stubs that
-# are missing from HEAD in the commit it is about to make.
+# resize.sh runs this at the end of a run. Before committing, use --check to
+# detect drift, then include intended generated stubs explicitly in the commit.
 set -euo pipefail
 cd "$(dirname "$0")"
 
