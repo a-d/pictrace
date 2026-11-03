@@ -1,6 +1,6 @@
 # projectmem - pictrace
 
-_Last updated: 2026-10-15_
+_Last updated: 2026-11-03_
 
 ## Project purpose
 Replace this placeholder with a concise description of what this project does, who it serves, and the main technologies or runtime assumptions.
@@ -14,8 +14,7 @@ Replace this placeholder with a concise description of what this project does, w
 - [DONE] #legacy_2b13 Legacy issue: fix(pages): generate the missing Helsinki stub + auto-sync location stubs (PT30) -> fix(pages): generate the missing Helsinki stub + auto-sync location stubs (PT30) (fixed)
 
 ## Decisions
-- ...37 earlier decisions not shown (`pjm search`, or `search_events(query)` via MCP)
-- [2026-09-20] PT15 done — lightbox gestures: horizontal trackpad/wheel (≥45 px cumulative, 220 ms quiet-lock absorbs inertia, ctrl/meta+wheel ignored) + one-finger swipe (≥50 px, 1.5× ratio, single-touch only — pinch/pan & touchcancel safe); both delegate to PT1's `.nav-prev`/`.nav-next`. 24/24 stub-DOM harness tests (`.hermes/plan/PT15-tests.js`); owner phone test pending (rides with PT6). Commit `4d2e376`.
+- ...38 earlier decisions not shown (`pjm search`, or `search_events(query)` via MCP)
 - [2026-09-20] PT9 done — exifr 7.1.3 (MIT) + FontAwesome 4.7.0 woff2 (SIL OFL 1.1) self-hosted (`assets/js/vendor/`, `assets/fonts/`) with license files; both verified byte-identical to upstream (sha256). License check: mirroring allowed (MIT/OFL); the EU GDPR risk (third-party CDN embedding) is removed by this change. Browser check: only first-party requests. Commit `81e7fc6`. New `assets/` files committed via `git add -f` (`/assets/` ignore pending owner decision).
 - [2026-09-20] PT15 opened — lightbox gestures: horizontal wheel (PC) + one-finger swipe (mobile) for prev/next, reusing PT1's delegation to the `.nav-prev`/`.nav-next` links. Details: `.hermes/plan/PT15-lightbox-gestures.md`.
 - [2026-09-20] PT8 done — dead CSS/HTML stripped (commented ::after block, unmatched #gallery-close rules), 24+0→24n+0 (no visual change), dead form attrs removed. Footer `Design:` credit + `.gitignore /assets/` line flagged for owner decision. Commit `5a0e06b`.
@@ -30,6 +29,7 @@ Replace this placeholder with a concise description of what this project does, w
 - [2026-09-20] PT1 done — keyboard navigation via arrow keys (`1f7d83e7b1a834a36e867cae6107ef47e3895f6f`). Task details moved to `.hermes/plan/` (one file per task).
 - [2026-09-20] AGENTS.md + KANBAN.md created; PT1/PT2 opened (P2). Lightbox stays hash/`:target`-based — enhancements go through `main.js` + arrow CSS, no re-architecture.
 - [2026-09-20] PT2 direction: fade arrows in on image load (opacity, links stay functional) as the primary approach; viewport-anchored arrows kept as fallback if the fade proves insufficient.
+- Pictrace maintenance guidance must not depend on archived worktree helpers; explicitly check and include generated location/year stubs in path-limited commits. [AGENTS.md, .clinerules, mklocations.sh]
 
 ## Notes
 - docs(pictrace): PT28-PT30 on the board; stub-sync rules in AGENTS.md/.clinerules
