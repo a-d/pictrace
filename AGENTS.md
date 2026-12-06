@@ -50,12 +50,31 @@ Pictrace is a Jekyll photo blog — Alexander Dümont's photography grouped by y
 
 ## Workflow
 
-- **Toolchain preflight — install before you start, don't skip verification.** Check `command -v convert avifenc exiftool bundle jekyll`. Anything missing: as root, `apt-get update && apt-get install -y ruby ruby-dev bundler jekyll imagemagick libavif-bin libimage-exiftool-perl` (one call, up front — sandboxes can reset mid-session), then `bundle install`. Without root/sudo (agent sandbox as uid 1000): `avifenc`/`avifdec` = static binaries from the libavif release `linux-artifacts.zip` (github.com/AOMediaCodec/libavif/releases), `exiftool` = the tarball from github.com/exiftool/exiftool (pure Perl, runs in place); unpack under `/home/james/workspace/.hermes/tools/pictrace-deb/bin` and prepend it to `PATH` (verified 2026-12-06 with libavif 1.4.2 + ExifTool 13.66). A no-root Ruby/Jekyll install is **not** verified yet — if Ruby is missing and apt is unavailable, say plainly that the Jekyll build was not run instead of claiming the site was built.
+- **Toolchain preflight — install before you start, don't skip verification.** See *Toolchain — install if missing* below (root and no-root routes; Ruby/Jekyll without root is not verified).
 - **Local dev:** `bundle exec jekyll serve --host 0.0.0.0` (deps/Docker one-liner in README).
 - **Local build:** `jekyll build -s . -d /tmp/site` (Jekyll 3.10 + jekyll-sitemap; ~130 s for ~1 900 photos + 57 location pages).
 - **Deploy:** push to `master` → GitHub Pages rebuilds. No manual deploy.
 - **Images:** `./resize.sh` (interactive) or `./resize.sh 2026 "Paris" [-d] [-v] [-j N]`; `--backfill` / `--coverage` for AVIF maintenance; `./mklocations.sh` after adding locations (auto-run by `resize.sh` since PT30; `--check` reports drift); `./blur-bg.sh` refreshes the baked backdrop (not automatic — commit the result).
 - **Testing:** no test suite — verify visually with `jekyll serve`; check responsive breakpoints (grid 5/4/3/2/1 columns; lightbox mobile rules ≤768px) and cold-cache behavior for image-loading changes. For the PT16 loader, a `file://` fixture (index + a few location pages) works: fetch the pages over `file://` and stub `window.fetch` if the browser blocks it.
+
+## Toolchain — install if missing
+
+Check first: `command -v convert avifenc exiftool bundle jekyll node`. `resize.sh` needs `convert` (ImageMagick 7 with AVIF/HEIC support), `avifenc` and `exiftool`; builds need Ruby + Bundler (`bundle exec jekyll …`, gems per `Gemfile`); `minify.sh` needs Node/npx (fetches the pinned terser itself).
+
+- **With root (Debian/Docker):** `apt update && apt install -y ruby-dev bundler imagemagick libavif-bin libimage-exiftool-perl`, then `bundle install` (README → Setup has the Docker one-liner).
+- **Without root (agent sandbox, no sudo/apt) — verified 2026-12-06 for `avifenc` + `exiftool`:** install into a persistent dir and put it on `PATH` (the tools dir survives sandbox resets; re-export `PATH` per shell):
+
+  ```bash
+  T=/home/james/workspace/.hermes/tools/pictrace-deb; mkdir -p $T/bin && cd $T
+  curl -sLO https://github.com/AOMediaCodec/libavif/releases/download/v1.4.2/linux-artifacts.zip   # static avifenc/avifdec
+  python3 -c "import zipfile;zipfile.ZipFile('linux-artifacts.zip').extractall('avif')" && chmod +x avif/*
+  curl -sL -o et.tgz https://github.com/exiftool/exiftool/archive/refs/tags/13.66.tar.gz && tar xzf et.tgz   # pure Perl
+  ln -sf $T/avif/avifenc $T/avif/avifdec $T/bin/ && ln -sf $T/exiftool-13.66/exiftool $T/bin/
+  export PATH=$T/bin:$PATH
+  ```
+
+  Pitfalls: the libavif zip has no executable bits (`chmod +x`); exiftool.org/SourceForge downloads return HTML to `curl` — use the GitHub tag tarball. The drvfs checkout may drop the exec bit on scripts: run them as `bash resize.sh …`.
+- **Ruby/Jekyll without root: no verified route yet** — the sandbox has no `ruby` and `apt` needs root. Until one is found, a Jekyll build (and so a rendered-page check) is not possible there; say so in the handoff instead of claiming a build passed.
 
 ## Directory map
 
