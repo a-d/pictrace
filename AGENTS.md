@@ -50,6 +50,7 @@ Pictrace is a Jekyll photo blog — Alexander Dümont's photography grouped by y
 
 ## Workflow
 
+- **Toolchain preflight — install before you start, don't skip verification.** Check `command -v convert avifenc exiftool bundle jekyll`. Anything missing: as root, `apt-get update && apt-get install -y ruby ruby-dev bundler jekyll imagemagick libavif-bin libimage-exiftool-perl` (one call, up front — sandboxes can reset mid-session), then `bundle install`. Without root/sudo (agent sandbox as uid 1000): `avifenc`/`avifdec` = static binaries from the libavif release `linux-artifacts.zip` (github.com/AOMediaCodec/libavif/releases), `exiftool` = the tarball from github.com/exiftool/exiftool (pure Perl, runs in place); unpack under `/home/james/workspace/.hermes/tools/pictrace-deb/bin` and prepend it to `PATH` (verified 2026-12-06 with libavif 1.4.2 + ExifTool 13.66). A no-root Ruby/Jekyll install is **not** verified yet — if Ruby is missing and apt is unavailable, say plainly that the Jekyll build was not run instead of claiming the site was built.
 - **Local dev:** `bundle exec jekyll serve --host 0.0.0.0` (deps/Docker one-liner in README).
 - **Local build:** `jekyll build -s . -d /tmp/site` (Jekyll 3.10 + jekyll-sitemap; ~130 s for ~1 900 photos + 57 location pages).
 - **Deploy:** push to `master` → GitHub Pages rebuilds. No manual deploy.
