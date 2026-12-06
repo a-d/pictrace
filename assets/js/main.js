@@ -202,6 +202,9 @@ registerJourneyProgress();
     registerJourneyProgress();
     initJourneyMaps();
     updateGridLayout();
+    /* Injected maps arrive after the load event: without the dasharray the */
+    /* scroll-driven dashoffset has no effect and the path shows fully drawn */
+    maps.forEach(ensurePathInitialized);
     updatePathAnimation();
   };
 })();
